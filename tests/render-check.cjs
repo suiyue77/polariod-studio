@@ -21,6 +21,9 @@ async function checkFraming({base,page,browser,opts,label}){
  await fv.locator('[data-fv-controls]:not([disabled])').waitFor();
  assert.equal(await val('selected').innerText(),'1.48');
  assert.equal(await val('aspect').inputValue(),'square');
+ assert.ok((await val('mm').innerText()).includes('4:3 等效设置，方形裁切前'));
+ const template=await page.request.get(base+'/framing-calibration-template.csv');
+ assert.equal(template.status(),200);assert.equal((await template.text()).trim().split('\n').length,37);
  const initialWidth=await fv.locator('[data-fv-box="target"]').getAttribute('width');
  if(label==='mobile') await fv.getByText('I-2',{exact:true}).tap();
  else await fv.getByText('I-2',{exact:true}).click();
@@ -46,6 +49,18 @@ async function checkFraming({base,page,browser,opts,label}){
  for(const [d,word] of [['39.9','太近'],['40','特写'],['77','近景'],['103','中景'],['168','远景']]){
   await val('distance').fill(d);assert.ok((await val('focus').innerText()).includes(word),d);
  }
+ await val('distance').fill('76.99999999999');
+ assert.ok((await val('focus').innerText()).includes('特写'));
+ await val('unit').selectOption('m');
+ assert.equal(await val('distance').inputValue(),'0.7699999999999');
+ assert.ok((await val('focus').innerText()).includes('特写'));
+ await val('unit').selectOption('cm');
+ await val('distance').fill('0.00005');
+ await val('unit').selectOption('m');
+ assert.equal(await val('distance').inputValue(),'0.0000005');
+ assert.ok((await val('focus').innerText()).includes('太近'));
+ assert.ok(await val('error').isHidden());
+ await val('unit').selectOption('cm');
  await val('distance').fill('bad');
  assert.ok(await val('error').isVisible());assert.ok(!(await val('results').isVisible()));
  await val('far').check();assert.ok((await val('size').innerText()).includes('无限远'));assert.ok(await val('distance').isDisabled());

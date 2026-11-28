@@ -28,14 +28,28 @@ export const devices=Object.freeze({
  phone:{name:'iPhone 18 Pro Max',w:.8*ffDiagonal,h:.6*ffDiagonal,base:24,unit:'×',full:'4:3',source:sources.phone},
  sony:{name:'Sony α6700',w:23.3,h:15.5,base:16,unit:'mm',full:'3:2',source:sources.sony}
 });
+// Convert decimal text by moving the decimal point, never by rounding a float.
+const decimalPattern=/^(?:\d+(?:\.\d*)?|\.\d+)$/;
+function shiftDecimal(text,shift){
+ const [whole,fraction='']=text.split('.');
+ const digits=whole+fraction, point=whole.length+shift;
+ const moved=point<=0?'0.'+'0'.repeat(-point)+digits:point>=digits.length?digits+'0'.repeat(point-digits.length):digits.slice(0,point)+'.'+digits.slice(point);
+ const [integer,decimals='']=moved.split('.');
+ const i=integer.replace(/^0+(?=\d)/,'')||'0', d=decimals.replace(/0+$/,'');
+ return d?i+'.'+d:i;
+}
 export function parseDistance(value,unit='m',far=false){
  if(!['m','cm'].includes(unit)) return null;
  if(far===true) return Infinity;
  if(typeof value!=='string' && typeof value!=='number') return null;
  const str=String(value).trim();
- if(!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(str)) return null;
- const meters=Number(str)/(unit==='cm'?100:1);
+ if(!decimalPattern.test(str)) return null;
+ const meters=Number(shiftDecimal(str,unit==='cm'?-2:0));
  return Number.isFinite(meters)&&meters>0&&meters<=1e6?meters:null;
+}
+export function convertDistanceText(value,from,to){
+ if(!['m','cm'].includes(from)||!['m','cm'].includes(to)||parseDistance(value,from)===null)return null;
+ return shiftDecimal(String(value).trim(),from===to?0:from==='m'?2:-2);
 }
 export function calculate(cameraId='flip',deviceId='phone',aspect='square',distance=1,match='recommended'){
  if(!Object.hasOwn(cameras,cameraId)||!Object.hasOwn(devices,deviceId)||!['square','native'].includes(aspect)||!['recommended','horizontal','vertical'].includes(match)) throw new RangeError('Unknown model or mode');

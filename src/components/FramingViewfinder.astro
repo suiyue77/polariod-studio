@@ -23,8 +23,8 @@ const fmt=(n:number)=>n.toFixed(2);
   <div data-fv-error role="alert" class="fv-error" hidden>请输入大于零且不超过 1,000,000 米的有限距离，或勾选无限远。</div>
   <div data-fv-results aria-live="polite" aria-atomic="true">
     <div class="fv-output">
-      <div><div class="fv-kicker" data-fv-device-name>{initial.device.name} · 1:1</div><div class="fv-value"><span data-fv-selected>{fmt(initial.selected)}</span><small data-fv-unit-label>×</small></div><div data-fv-mm class="fv-muted">约 {fmt(initial.focal)} mm 等效焦距设置 · 手机可先用 {initial.selected.toFixed(1)}×</div></div>
-      <div><div class="fv-kicker">成片范围（宽 × 高）</div><div class="fv-size" data-fv-size>{Math.round(initial.width!*100)} × {Math.round(initial.height!*100)} cm</div><div data-fv-focus class="fv-focus">在标称对焦范围内 · {initial.zone?.label} / 最佳 {initial.zone?.best} m</div></div>
+      <div><div class="fv-kicker" data-fv-device-name>{initial.device.name} · 1:1</div><div class="fv-value"><span data-fv-selected>{fmt(initial.selected)}</span><small data-fv-unit-label>×</small></div><div data-fv-mm class="fv-muted">约 {fmt(initial.focal)} mm（4:3 等效设置，方形裁切前） · 手机可先用 {initial.selected.toFixed(1)}×</div></div>
+      <div><div class="fv-kicker">理论成片范围（宽 × 高）</div><div class="fv-size" data-fv-size>{Math.round(initial.width!*100)} × {Math.round(initial.height!*100)} cm</div><div data-fv-focus class="fv-focus">在标称对焦范围内 · {initial.zone?.label} / 最佳 {initial.zone?.best} m</div></div>
     </div>
     <div class="fv-axes"><span>水平匹配 <b data-fv-h>{fmt(initial.horizontal)}×</b></span><span>垂直匹配 <b data-fv-v>{fmt(initial.vertical)}×</b></span></div>
     <div class="fv-muted" data-fv-match-note>方形推荐使用水平、垂直匹配的几何平均值；两者不会同时完全相等。</div>
@@ -69,7 +69,7 @@ const fmt=(n:number)=>n.toFixed(2);
   <div class="fv-muted">有效成像区域 <a href={film.source}>{film.width} × {film.height} mm（宽 × 高）</a>；iPhone <a href={sources.phone}>官方规格</a>；Sony <a href={sources.sony}>官方规格</a>。除明确标注的厂商规格外，换算结果均为理论值。</div>
 </div>
 <script>
-  import {calculate, diagram, parseDistance, devices} from '../lib/framing.mjs';
+  import {calculate, diagram, parseDistance, convertDistanceText, devices} from '../lib/framing.mjs';
   document.querySelectorAll<HTMLElement>('[data-framing-viewfinder]').forEach(root=>{
     const controls=root.querySelector<HTMLFieldSetElement>('[data-fv-controls]')!;
     const device=root.querySelector<HTMLSelectElement>('[data-fv-device]')!;
@@ -94,7 +94,7 @@ const fmt=(n:number)=>n.toFixed(2);
       const suffix=r.device.unit, fmt=(v:number)=>v.toFixed(2);
       put('device-name',r.device.name+' · '+(aspect.value==='square'?'1:1':r.device.full));
       put('selected',fmt(r.selected));put('unit-label',suffix);
-      put('mm',device.value==='phone'?'约 '+fmt(r.focal)+' mm 等效焦距设置 · 手机可先用 '+r.selected.toFixed(1)+'×':'镜头标注的实际焦距；不乘 APS-C 裁切系数');
+      put('mm',device.value==='phone'?'约 '+fmt(r.focal)+' mm（4:3 等效设置，方形裁切前） · 手机可先用 '+r.selected.toFixed(1)+'×':'镜头标注的实际焦距；不乘 APS-C 裁切系数');
       put('size',r.far?'无限远 · 不计算线性尺寸':Math.round(r.width!*100)+' × '+Math.round(r.height!*100)+' cm');
       put('h',fmt(r.horizontal)+suffix);put('v',fmt(r.vertical)+suffix);
       const status=root.querySelector<HTMLElement>('[data-fv-focus]')!;
@@ -110,8 +110,8 @@ const fmt=(n:number)=>n.toFixed(2);
       }
     }
     unit.addEventListener('change',()=>{
-      const previous=parseDistance(distance.value,oldUnit);
-      if(previous!==null&&Number.isFinite(previous))distance.value=String(Number((previous*(unit.value==='cm'?100:1)).toPrecision(12)));
+      const converted=convertDistanceText(distance.value,oldUnit,unit.value);
+      if(converted!==null)distance.value=converted;
       oldUnit=unit.value;
     });
     controls.addEventListener('input',event=>{if(event.target===unit)return;update();});

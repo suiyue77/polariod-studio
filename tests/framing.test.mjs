@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {cameras,calculate,diagram,parseDistance,zones} from '../src/lib/framing.mjs';
+import fs from 'node:fs';
+import {cameras,calculate,diagram,parseDistance,convertDistanceText,zones} from '../src/lib/framing.mjs';
 const approx=(a,b,t)=>assert.ok(Math.abs(a-b)<=t,`${a} != ${b} (±${t})`);
 test('square H/V reference: independently frozen Plan values',()=>{
  for(const [id,h,v,sh,sv,e,w,ht] of [
@@ -43,5 +44,38 @@ test('all diagram rectangles within viewBox, finite and centered',()=>{
    assert.ok(Object.values(b).every(Number.isFinite));assert.ok(b.x>=0&&b.y>=0&&b.x+b.width<=400&&b.y+b.height<=280);
    approx(b.x+b.width/2,200,1e-9);approx(b.y+b.height/2,140,1e-9);
   }
+ }
+});
+
+test('decimal unit switch preserves distances and focus boundaries exactly',()=>{
+ for(const [value,from,to,expected] of [
+  ['76.99999999999','cm','m','0.7699999999999'],['0.00005','cm','m','0.0000005'],
+  ['77','cm','m','0.77'],['0.264','m','cm','26.4'],['.4','m','cm','40'],
+  ['001.2000','m','cm','120'],['1.','m','cm','100'],
+  ['1000000','m','cm','100000000']
+ ]){
+  const converted=convertDistanceText(value,from,to);
+  assert.equal(converted,expected);
+  assert.equal(parseDistance(converted,to),parseDistance(value,from));
+  const roundTrip=convertDistanceText(converted,to,from);
+  assert.equal(parseDistance(roundTrip,from),parseDistance(value,from));
+ }
+ assert.equal(convertDistanceText('bad','m','cm'),null);
+ assert.equal(convertDistanceText('0','m','cm'),null);
+ assert.equal(calculate('flip','phone','square',parseDistance(convertDistanceText('76.99999999999','cm','m'))).zone.label,'特写');
+});
+test('calibration template contains the 18 planned film samples, two devices each and no invented measurements',()=>{
+ const [header,...rows]=fs.readFileSync(new URL('../public/framing-calibration-template.csv',import.meta.url),'utf8').trim().split('\n').map(r=>r.split(','));
+ assert.equal(rows.length,36);
+ const records=rows.map(r=>Object.fromEntries(header.map((k,i)=>[k,r[i]])));
+ const sampleIds=new Set(records.map(r=>r.sample_id));assert.equal(sampleIds.size,18);
+ for(const sample of sampleIds){
+  const pair=records.filter(r=>r.sample_id===sample);
+  assert.equal(pair.length,2);
+  assert.deepEqual(pair.map(r=>r.digital_device),['iPhone 18 Pro Max','Sony a6700']);
+ }
+ for(const r of records){
+  assert.equal(r.status,'NOT_RUN');
+  for(const k of ['actual_distance_m','film_width_cm','film_height_cm','digital_width_cm','digital_height_cm','focus_result','evidence_id'])assert.equal(r[k],'');
  }
 });

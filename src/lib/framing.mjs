@@ -35,7 +35,11 @@ function shiftDecimal(text,shift){
  const digits=whole+fraction, point=whole.length+shift;
  const moved=point<=0?'0.'+'0'.repeat(-point)+digits:point>=digits.length?digits+'0'.repeat(point-digits.length):digits.slice(0,point)+'.'+digits.slice(point);
  const [integer,decimals='']=moved.split('.');
- const i=integer.replace(/^0+(?=\d)/,'')||'0', d=decimals.replace(/0+$/,'');
+ // Scan each edge once; an unanchored /0+$/ can be quadratic on pasted text.
+ let start=0,end=decimals.length;
+ while(start<integer.length-1&&integer[start]==='0')start++;
+ while(end>0&&decimals[end-1]==='0')end--;
+ const i=integer.slice(start)||'0',d=decimals.slice(0,end);
  return d?i+'.'+d:i;
 }
 export function parseDistance(value,unit='m',far=false){

@@ -79,3 +79,15 @@ test('calibration template contains the 18 planned film samples, two devices eac
   for(const k of ['actual_distance_m','film_width_cm','film_height_cm','digital_width_cm','digital_height_cm','focus_result','evidence_id'])assert.equal(r[k],'');
  }
 });
+
+test('long decimal paste parses and converts without quadratic suffix scanning',()=>{
+ const input='1.'+'0'.repeat(80000)+'1';
+ const start=performance.now();
+ assert.equal(parseDistance(input,'m'),1);
+ assert.equal(parseDistance(convertDistanceText(input,'m','cm'),'cm'),1);
+ assert.equal(parseDistance('1.'+'0'.repeat(80000),'m'),1);
+ const elapsed=performance.now()-start;
+ // Generous bound for ordinary CI; the independently reproduced old implementation
+ // took ~4.35s for just one parse on this case.
+ assert.ok(elapsed<1000,'long decimal processing exceeded 1s: '+elapsed.toFixed(1)+'ms');
+});

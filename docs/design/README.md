@@ -25,3 +25,9 @@ Read [Wish interpretation](../wish/DESIGN.md) before navigation/product changes.
 首屏邀请读者从第一张照片入门，并提供构图模拟器作为次操作。版面沿用纸色和衬线，把一张已获许可的社区笔记封面完整呈现。图注紧贴封面，显示真实署名，点击进入同一篇精选笔记的来源记录。照片墙继续按其实际收录状态介绍，示意图和社区封面的用途各自清楚。教程之后以三条目录行承接摄影博主、笔记和照片墙。
 
 采用 [TopInspo 设计词汇](https://topinspo.design/vocabulary) 的动作层级、图文邻近、画幅和可点击区域原则。更新首页时对照 [Passport](../dev/WEBSITE_PASSPORT.md) 检查署名与链接来源、键盘焦点、手机画幅以及从首页进入教程和模拟器的路径。
+
+## 实质 UI 改造验收
+
+重大页面、布局或交互变更先定位本地 Design/Wish 和读者任务，参考 [Topinspo Design Vocabulary](https://topinspo.design/vocabulary) 或 [Web Interface Guidelines](https://vercel.com/design/guidelines) 等适用实例，记录具体问题、选用或拒绝的原则及可观察目标；不照搬参考站皮肤或新增重复 token。授权的共享设计标准可用时一并读取，本地设计与内容权威不变。
+
+将上面的图文邻近、画幅和动作层级扩展到教程、照片墙及构图模拟器；检查真实署名、许可、照片比例、选择/重置及边界参数，不用漂亮图形代替真实光学证据。 按 [现有验收入口](../dev/WEBSITE_PASSPORT.md) 对比同条件改造前后，检查桌面 1440×900、Chrome 手机 440×956 CSS px/DPR3/触控以及适用主题、极端内容与状态，实际完成读者操作。PR 或任务记录包含准确候选、参考取舍、真实截图/测试、缺陷和未验证项；重大或审美不确定改造须独立复核，保留已有明确用户签收门禁。缺适用证据或重大缺陷不能标视觉 PASS；自检、独立审阅、真人认可和构建/部署分开。小改轻量验证，不因本规则新建 CI、修改托管配置或强制改版。

@@ -19,3 +19,9 @@ Read [Wish interpretation](../wish/DESIGN.md) before navigation/product changes.
 ## Framing viewfinder
 
 [构图模拟器的设计意图与实现](features/framing-viewfinder.md)。
+
+## 首页 · 学习入口与一期照片
+
+首屏邀请读者从第一张照片入门，并提供构图模拟器作为次操作。版面沿用纸色和衬线，把一张已获许可的社区笔记封面完整呈现。图注紧贴封面，显示真实署名，点击进入同一篇精选笔记的来源记录。照片墙继续按其实际收录状态介绍，示意图和社区封面的用途各自清楚。教程之后以三条目录行承接摄影博主、笔记和照片墙。
+
+采用 [TopInspo 设计词汇](https://topinspo.design/vocabulary) 的动作层级、图文邻近、画幅和可点击区域原则。更新首页时对照 [Passport](../dev/WEBSITE_PASSPORT.md) 检查署名与链接来源、键盘焦点、手机画幅以及从首页进入教程和模拟器的路径。

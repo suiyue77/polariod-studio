@@ -15,3 +15,5 @@ Profile: full. Canonical serving URL: https://polariod-studio.vercel.app/
 | W09 Governance | [AGENTS](../../AGENTS.md), [Wish](../wish/README.md), [Dev](README.md), [Design](../design/README.md). |
 
 Freshness: the reader is a source-derived catalog, not a real-time status claim. Any future checked/updated claim needs its real source instant and visible PT/SGT display with supported precision. This map is an implementation contract, not a blanket compliance certification.
+
+首页改动验收采用 [首页 Design](../design/README.md#首页--学习入口与一期照片)。以同视口截图对照首屏动作与图文关系，检查已获许可封面的真实尺寸和相邻署名，实际走到同一篇来源、教程和构图模拟器。独立记录浏览器、构建、Reader、许可与生产回读结果。

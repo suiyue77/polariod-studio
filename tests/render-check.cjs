@@ -2,7 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const http = require('node:http');
-const { chromium } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
+const { chromium, webkit } = require(process.env.PLAYWRIGHT_PATH || 'playwright');
 const root = path.resolve(process.env.RENDER_DIST || 'dist');
 const mime={'.html':'text/html; charset=utf-8','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.txt':'text/plain; charset=utf-8'};
 const server=http.createServer((req,res)=>{
@@ -25,7 +25,7 @@ async function checkFraming({base,page,browser,opts,label}){
  const template=await page.request.get(base+'/framing-calibration-template.csv');
  assert.equal(template.status(),200);assert.equal((await template.text()).trim().split('\n').length,37);
  const initialWidth=await fv.locator('[data-fv-box="target"]').getAttribute('width');
- if(label==='mobile') await fv.getByText('I-2',{exact:true}).tap();
+ if(opts.hasTouch) await fv.getByText('I-2',{exact:true}).tap();
  else await fv.getByText('I-2',{exact:true}).click();
  assert.equal(await val('selected').innerText(),'1.36');
  assert.notEqual(await fv.locator('[data-fv-box="target"]').getAttribute('width'),initialWidth);
@@ -91,8 +91,10 @@ async function checkFraming({base,page,browser,opts,label}){
 (async()=>{
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const base='http://127.0.0.1:'+server.address().port;
- const browser=await chromium.launch({headless:true,executablePath:process.env.CHROME_PATH});
+ const browsers={};
  try{
+ browsers.desktop=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:"chrome"})});
+ browsers.touch=await webkit.launch();
  const reader=JSON.parse(fs.readFileSync(path.join(root,'agent/site.json'),'utf8'));
  const guideRoutes=reader.sections[0].items.map(g=>new URL(g.url).pathname);
  const creators=reader.sections[1].items;
@@ -101,7 +103,10 @@ async function checkFraming({base,page,browser,opts,label}){
  assert.equal(new Set(guideRoutes).size,guideRoutes.length);
  for(const id of ['metering','portrait-light','photo-diagnosis','spot-metering']) assert.ok(guideRoutes.includes('/learn/'+id+'/'));
  let n=0;
- for(const [label,opts] of [['desktop',{viewport:{width:1440,height:900}}],['mobile',{viewport:{width:440,height:956},deviceScaleFactor:3,isMobile:true,hasTouch:true}]]){
+ for(const [label,opts] of [['desktop',{viewport:{width:1440,height:900}}],
+   ['tablet',{viewport:{width:1376,height:1032},deviceScaleFactor:2,isMobile:true,hasTouch:true}],
+   ['mobile',{viewport:{width:440,height:956},deviceScaleFactor:3,isMobile:true,hasTouch:true}]]){
+ const browser=label==="desktop"?browsers.desktop:browsers.touch;
  const context=await browser.newContext(opts);
  const page=await context.newPage();
  const failures=[];
@@ -130,7 +135,7 @@ async function checkFraming({base,page,browser,opts,label}){
  await page.goto(base+'/creators/',{waitUntil:'networkidle'});
  assert.equal(await page.locator('.creator-card').count(),creators.length);
  const columns=await page.locator('.creator-directory').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length);
- assert.equal(columns,label==='desktop'?3:1);
+ assert.equal(columns,label==='mobile'?1:3);
  if(label==='desktop'&&creators.length===5){
   assert.ok(await page.locator('.creator-card').last().evaluate(el=>el.getBoundingClientRect().bottom<=window.innerHeight),'five creators should fit in the desktop first viewport');
  }
@@ -187,7 +192,7 @@ async function checkFraming({base,page,browser,opts,label}){
  assert.deepEqual(await page.locator('.note-card').evaluateAll(els=>els.map(e=>[e.dataset.noteId,e.dataset.linkMode])),notes.map(n=>[n.noteId,n.linkMode]));
  assert.ok(await page.locator('.note-card .note-source').evaluateAll(els=>els.every(e=>{const u=new URL(e.href);return u.hostname==='www.xiaohongshu.com'&&(u.pathname==='/search_result'||(u.searchParams.get('xsec_source')==='pc_share'&&!!u.searchParams.get('xsec_token')))})));
 
- assert.equal(await page.locator('.notes-grid').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),label==='desktop'?3:1);
+ assert.equal(await page.locator('.notes-grid').first().evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length),label==='mobile'?1:3);
 
  assert.deepEqual(await page.locator('.note-card .note-source').evaluateAll(els=>els.map(e=>e.getAttribute('href'))),notes.map(n=>n.url));
  assert.ok(await page.locator('.note-card .note-search-link').evaluateAll(els=>els.every(e=>{const u=new URL(e.href);return u.hostname==='www.xiaohongshu.com'&&u.pathname==='/search_result'&&!!u.searchParams.get('keyword')&&[...u.searchParams.keys()].join(',')==='keyword'})));
@@ -269,5 +274,5 @@ async function checkFraming({base,page,browser,opts,label}){
  await context.close();
  }
  console.log('Total rendered route checks:',n);
- }finally{await browser.close();server.close();}
+ }finally{await Promise.all(Object.values(browsers).map(browser=>browser.close()));server.close();}
 })().catch(e=>{console.error(e);server.close();process.exit(1);});

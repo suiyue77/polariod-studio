@@ -6,7 +6,7 @@ Profile: full. Canonical serving URL: https://polariod-studio.vercel.app/
 |---|---|
 | W01 Reader | `src/lib/agent-reader.ts`, `src/pages/agent/index.astro`, `src/pages/agent/site.json.ts`, `public/llms.txt`; verify built output via `npm run check:reader`. |
 | W02 Design | [Design](../design/README.md), `src/styles/global.css`, `src/layouts/Base.astro`. |
-| W03 Responsive | Desktop 1440×900 and mobile 440×956 DPR3/touch; actual links and controls; report checks not run. |
+| W03 Responsive | MacBook Chrome at 1440×900, landscape tablet WebKit at 1376×1032 DPR 2, and portrait phone WebKit at 440×956 DPR 3. Tablet and phone use mobile and touch emulation. Report the engine and viewport used. Run extra profiles only for a specific regression or separate acceptance contract. Exercise the actual links and controls and report checks that were not run. |
 | W04 Expression | [Wish](../wish/LATEST.md) and actual content/source definitions; distinguish known facts, suggestions and missing evidence. |
 | W05 Engineering | `package.json`, lockfile, Astro source; clean install and static build. |
 | W06 CI | DEPLOY_ONLY; [Dev direction](LATEST.md) and actual hosting workflow/config. Do not infer production from local build. |

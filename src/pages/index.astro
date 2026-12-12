@@ -1,9 +1,10 @@
 ---
 import Base from '../layouts/Base.astro';
 import GuideList from '../components/GuideList.astro';
+import { approvedCreators } from '../lib/creators';
 import { getCollection } from 'astro:content';
 
-const creators = (await getCollection('creators')).filter(creator => creator.data.approved);
+const creators = await approvedCreators();
 const notes = await getCollection('readingNotes');
 const photos = await getCollection('photos');
 const featured = notes.find(note => note.id === '69d250660000000023012217')?.data;

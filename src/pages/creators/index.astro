@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
-import { getCollection } from 'astro:content';
-const creators = (await getCollection('creators')).filter(c => c.data.approved);
+import { approvedCreators } from '../../lib/creators';
+const creators = await approvedCreators();
 function platform(url: string) {
   const host = new URL(url).hostname.replace(/^www\./, '');
   const names: Record<string, { label: string; key: string }> = {

@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob, file } from 'astro/loaders';
 import { isPublicShareUrl } from './lib/note-links.mjs';
 const guides=defineCollection({loader:glob({base:'./src/content/guides',pattern:'**/*.{md,mdx}'}),schema:z.object({title:z.string(),description:z.string(),number:z.number(),category:z.string(),minutes:z.number().int().positive()})});

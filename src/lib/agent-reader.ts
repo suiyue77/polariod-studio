@@ -1,9 +1,10 @@
+import { approvedCreators } from './creators';
 import { getCollection } from 'astro:content';
 import { readNotes, noteDescription } from './reading-notes';
 import { noteAccess } from './note-links.mjs';
 export async function readSite(){
  const guides=(await getCollection('guides')).sort((a,b)=>a.data.number-b.data.number);
- const creators=(await getCollection('creators')).filter(c=>c.data.approved);
+ const creators=await approvedCreators();
  const notes=await readNotes();
  const photos=await getCollection('photos');
  const real=photos.filter(p=>p.data.permission!=='sample');

@@ -38,7 +38,7 @@ function platform(url: string) {
               <div class="creator-detail">
                 <h2>{c.name}</h2>
                 <p>{c.description}</p>
-                <a class="creator-link" href={c.url} rel="noopener noreferrer" aria-label={`访问 ${c.name} 的${site.label}主页`}>
+                <a class="creator-link" href={c.url} rel="noopener noreferrer" aria-label={`${site.label} 访问主页 · ${c.name}`}>
                   <span class="creator-platform" data-platform={site.key}>{site.label}</span>
                   <span class="creator-link-text">访问主页 <span aria-hidden="true">↗</span></span>
                 </a>

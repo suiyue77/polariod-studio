@@ -158,7 +158,9 @@ async function checkFraming({base,page,browser,opts,label}){
   if(new URL(c.url).hostname.endsWith('xiaohongshu.com'))assert.equal(await card.locator('.creator-platform').innerText(),'小红书');
   const link=card.locator('.creator-link');
   assert.ok((await link.boundingBox()).height>=44);
-  assert.ok(await link.getAttribute('aria-label'));
+  const label=await link.getAttribute('aria-label');
+  assert.ok(label.startsWith((await link.locator('.creator-platform').innerText())+' 访问主页'));
+  assert.ok(label.includes(c.title));
   assert.equal(await link.getAttribute('href'),c.url);
   await link.focus();
   assert.ok(await link.evaluate(el=>document.activeElement===el));

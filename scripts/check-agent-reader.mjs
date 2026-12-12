@@ -79,4 +79,9 @@ assert.ok(fs.readFileSync('CONTENT_PERMISSIONS.md','utf8').includes('不向其�
 assert.ok(llms.includes(j.home+'notes/')&&llms.includes(j.home+'permissions/'));
 
 assert.ok(!/PRIVATE KEY|github_pat_|ghp_[A-Za-z0-9]{25,}/.test(JSON.stringify(j)));
+const home = fs.readFileSync(root+'index.html','utf8');
+assert.doesNotMatch(fs.readFileSync(root+'404.html','utf8'), /rel="canonical"/);
+assert.match(home, /rel="help" href="\/agent\/"/);
+assert.match(home, /type="application\/json" href="\/agent\/site.json"/);
+assert.match(home, /id="main" tabindex="-1"/);
 console.log('Reader HTML, JSON, llms.txt, source and boundaries PASS');

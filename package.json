@@ -6,7 +6,8 @@
   "engines": { "node": ">=22.23.4" },
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build && node scripts/check-agent-reader.mjs && node scripts/check-built-site.mjs",
+    "build": "astro build && node scripts/check-agent-reader.mjs && node scripts/check-built-site.mjs && node --test tests/vercel-ignore-build.test.mjs",
+    "test:vercel-ignore": "node --test tests/vercel-ignore-build.test.mjs",
     "preview": "astro preview",
     "test:render": "node tests/render-check.cjs",
     "check:reader": "node scripts/check-agent-reader.mjs"
